@@ -8,7 +8,7 @@
 | The author's emulator, github.com/clydeshaffer/GameTankEmulator, commit `fe1fff3` | Which quarter of the sprites is seen, the sides of the picture, a battery cartridge's `SAVE`. **Its colours are used** : MIT. The rest was read, and not copied |
 | The author's SDK, github.com/clydeshaffer/gametank_sdk | How programs use the flash, the pads and the sound processor. None is used |
 | The version for the Analogue Pocket, github.com/mee55237/openfpga-gametank | Facts only, as it is GPL |
-| Micron's M29F160FT data sheet | The flash's commands |
+| What is published of Micron's M29F160FT | The numbers it gives. Its commands are as the SDK uses them, with the others of that family, from memory |
 
 `hardware.md` has what they said.
 

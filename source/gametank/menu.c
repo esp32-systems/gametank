@@ -335,6 +335,8 @@ static void _Close(void) {
     MCHDrawNextFrame();                                                            // (All of it)
 }
 
+void MENClose(void) { _Close(); }
+
 /**
  * @brief      Open it at the list of cartridges, as there isn't one in.
  */

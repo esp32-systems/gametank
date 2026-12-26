@@ -22,7 +22,7 @@
 #include <string.h>
 #include "flash_module.h"
 
-#define MAKER           (0x20)                                                      // ST
+#define MAKER           (0x01)                                                      // As the M29F family says
 #define DEVICE          (0xD2)                                                      // M29F160FT, with bytes
 
 enum { READING,UNLOCKED,COMMAND,PROGRAM,ERASING,ERASING_UNLOCKED,ERASE,LOCKING };

@@ -26,7 +26,7 @@
 C02STATE acpCPU;
 uint8_t acpRAM[ACP_RAM_SIZE];
 
-static uint8_t rate = 0,latch = 0x80,level = 0x80;
+static uint8_t rate = 0,latch = 0,level = 0;
 static bool inReset = true,broken = false;
 static int breaks[2] = { -1,-1 };
 static int64_t now = 0,tickAt = 0;
@@ -49,7 +49,7 @@ static inline int _Period(void) { return ((((rate & 0x7F) << 1) | (rate & 1)) + 
 
 void ACPInitialise(int64_t time) {
     now = time;tickAt = now + 256 * ACP_TIMES;
-    rate = 0;latch = level = 0x80;inReset = true;broken = false;
+    rate = 0;latch = level = 0;inReset = true;broken = false;
     memset(acpRAM,0,sizeof(acpRAM));
     _CoreReset();
     ACPOutput(level,now);

@@ -84,7 +84,7 @@ static void _StartSamples(int64_t now) { levelFrom = now << PART_BITS;sampleEnd 
  * @brief      A sample to be heard : nothing below about 15Hz, so what the DAC rests at doesn't matter.
  */
 static inline int16_t _Steady(int16_t sample) {
-    static float steady = 0.0f;
+    static float steady = -128.0f * LEVEL;                                          // The DAC starts at 0.
     steady += (sample - steady) * 0.002f;
     const float s = sample - steady;
     return (s > 32000.0f) ? 32000 : (s < -32000.0f) ? -32000 : s;

@@ -351,11 +351,14 @@ static void _Joystick(void) {
     _Reply("OK");
 }
 
+static bool isNew = false;
+bool CTLHasNewCartridge(void) { const bool was = isNew;isNew = false;return was; }
+
 static void _Cartridge(void) {
     char name[FS_MAXFILENAMESIZE+1];
     if (argumentCount > 1) {
         if (!_Name(1,name) || !CARInsert((strcmp(name,"-") == 0) ? "" : name)) { _Error("open",0);return; }
-        MCHReset();
+        MCHReset();isNew = true;
     }
     _Reply("OK");_AddText(" %X ",CARBank());
     _AddHex((const uint8_t *)CARWhere(),strlen(CARWhere()));

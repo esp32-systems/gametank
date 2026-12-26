@@ -133,6 +133,7 @@ int MAINPROGRAM(void) {
         const uint64_t from = COMClockMicroseconds();
         bool enough = false;
         CTLUpdate();
+        if (CTLHasNewCartridge()) MENClose();
         if (MENUpdate()) { COMUpdate();continue; }
         INPUpdate();
         while (MCHUpdate()) {

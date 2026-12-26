@@ -232,10 +232,8 @@ class Storage:
 #
 # *******************************************************************************************
 
-FRAME_RATE = 50                                                                 # Or 60, for typing's time
-
-JOYSTICK = { "left":1,"right":2,"up":4,"down":8,"fire":16,"fire2":32 }
-REGISTERS = [ "AF","BC","DE","HL","IX","IY","SP","PC","AF'","BC'","DE'","HL'","I","R","IM","IFF" ]
+JOYSTICK = { "left":1,"right":2,"up":4,"down":8,"a":16,"b":32,"c":64,"start":128 }
+REGISTERS = [ "A","X","Y","S","P","PC" ]
 
 #
 #       Keys, by name, as their USB codes. SHIFT, CTRL, ALT and WIN are bits of a byte.
@@ -264,16 +262,6 @@ def PressKeys(link,text,seconds):                                               
     link.Command("KEYS","{0:X}".format(modifiers),*([Hex(bytes(codes))] if codes else []))
     time.sleep(seconds)
     link.Command("KEYS","0")
-
-#
-#       The text on the screen. Attributes, which set colours and so on, are spaces.
-#
-def TypeText(link,text):
-    text = text.replace("\\n","\n")
-    for at in range(0,len(text),200):
-        part = text[at:at + 200]
-        link.Command("TYPE",Hex(part.encode("latin-1")))
-        time.sleep((len(part) * 8 + part.count("\n") * 12) / FRAME_RATE + 0.2)
 
 def WaitFrames(link,timeout):                                                   # Until RUN's frames are done
     end = time.time() + timeout
@@ -399,7 +387,7 @@ def Profile(link,core1,lines):
         if not some: break
         where += some
     here = os.path.dirname(os.path.abspath(__file__))
-    elf = os.path.join(here,"..","ace","build","board","p4","firmware.elf")
+    elf = os.path.join(here,"..","gametank","build","board","p4","firmware.elf")
     tool = os.path.expanduser("~/.platformio/packages/toolchain-riscv32-esp/bin/riscv32-esp-elf-addr2line")
     different = sorted(set(where))
     out = subprocess.run([ tool,"-f","-e",elf ] + different,capture_output = True,text = True).stdout.split("\n")
@@ -446,26 +434,25 @@ def Main():
   rm <file> ...                 delete files, or empty directories
   mv <old> <new>                rename a file
   mkdir <dir>                   make a directory
-  roms [local dir]              put the ROMs in /roms/ace (from build/roms/ace)
+  roms [local dir]              put the cartridges in /roms/gametank (from build/roms/gametank)
 
-  reset [ram]                   turn it off and on, perhaps with 3, 19, 35 or 51 K
-  start <file>                  reset, and start a tape or a snapshot that is on the storage
-  tape [name | -]               what tape is in, or change it (- takes it out)
+  reset                         turn it off and on
+  cart [name | -]               what cartridge is in, or put in one that is on the storage (- takes it out)
   sound                         what was played in the last 10ms
-  joy <0 | 1> <moves> ...       move a joystick : up down left right fire fire2, one after another. Those
-                                joined with + go together (left+fire)
+  joy <0 | 1> <moves> ...       press a gamepad : up down left right a b c start, one after another. Those
+                                joined with + go together (left+a)
   pause / resume                stop and start it
   run <frames>                  run that many frames, then pause
   profile [core] [lines]        where the board's time goes, by function or line, over 2 seconds
-  turbo [n]                     the Z80's (0 or 1)
+  turbo [n]                     the processor's (0 or 1)
   speed [n]                     show or set the speed : 1-16 times, 0 flat out
   status                        paused or not, and the frame count
   network                       its state, and its address
 
-  regs [reg=value ...]          show the Z80's registers, or change them
-  peek <address> [count]        show memory, as the Z80 sees it
+  regs [reg=value ...]          show the processor's registers, or change them ;
+                                regs sound is the sound processor's
+  peek <address> [count]        show memory, as the processor sees it
   poke <address> <byte> ...     change memory
-  type <text>                   type it ; \\n is ENTER
   key <keys> ...                press keys, one after another. Those joined with + go
                                 together (ctrl+shift+a) ; scroll is the debugger's
   load <local> [address] [go]   put a program from the PC in memory, where its first two bytes
@@ -528,27 +515,24 @@ def Run(link,words,args):
         storage.Rename(words[0],words[1])
     elif command == "roms":
         Need(words,0,1,"roms [local dir]")
-        source = words[0] if words else os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../build/roms/ace")
+        source = words[0] if words else os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../build/roms/gametank")
         if not os.path.isdir(source) or not os.listdir(source): raise ControlError("There are none in {0} : see documents/roms.md".format(source))
-        for name in ("/roms","/roms/ace"):
+        for name in ("/roms","/roms/gametank"):
             if (name.split("/")[-1],True) not in [ (n,d) for n,d,_ in storage.List(name.rsplit("/",1)[0] or "/") ]: storage.MakeDirectory(name)
         for name in sorted(os.listdir(source)):
             data = open(os.path.join(source,name),"rb").read()
-            storage.WriteAll("/roms/ace/" + name,data,Progress(name,len(data)))
-            print("/roms/ace/{0} : {1} bytes".format(name,len(data)))
+            storage.WriteAll("/roms/gametank/" + name,data,Progress(name,len(data)))
+            print("/roms/gametank/{0} : {1} bytes".format(name,len(data)))
     elif command == "mkdir":
         Need(words,1,1,"mkdir <dir>")
         storage.MakeDirectory(words[0])
     elif command == "reset":
-        if len(words) > 1 or (words and words[0] not in ("3","19","35","51")): raise ControlError("reset [3 | 19 | 35 | 51]")
-        link.Command("RESET",*[ "{0:X}".format(int(w) // 16) for w in words ])
-    elif command == "tape":
-        Need(words,0,1,"tape [name | -]")
-        at,turning,name = (link.Command("TAPE",*[ Name(w) for w in words ],timeout = 60) + " ").split(" ")[:3]
-        print("{0} at {1}%{2}".format(bytes.fromhex(name).decode("utf-8") or "nothing",int(at,16),", turning" if turning == "1" else ""))
-    elif command == "start":
-        Need(words,1,1,"start <file>")
-        link.Command("START",Name(words[0]),timeout = 60)
+        Need(words,0,0,"reset")
+        link.Command("RESET")
+    elif command == "cart":
+        Need(words,0,1,"cart [name | -]")
+        bank,name = (link.Command("CART",*[ Name(w) for w in words ],timeout = 60) + " ").split(" ")[:2]
+        print("{0}, bank {1}".format(bytes.fromhex(name).decode("utf-8") or "none",bank))
     elif command == "joy":
         Need(words,2,99,"joy <0 | 1> <moves> ...")
         for move in words[1:]:
@@ -592,13 +576,14 @@ def Run(link,words,args):
         paused,left,frames = link.Command("STATUS").split()
         print("{0}, {1} frames run".format("Paused" if paused == "1" else "Running",int(frames,16)))
     elif command == "regs":
-        for setting in words:
+        isSound = words == [ "sound" ]
+        for setting in [] if isSound else words:
             if "=" not in setting:
                 raise ControlError("usage : regs [reg=value ...]")
             reg,value = setting.split("=",1)
             link.Command("SETREG",reg.upper(),"{0:X}".format(Number(value)))
-        values = link.Command("REGS").split()
-        for at in (0,8): print("  ".join("{0}={1}".format(n,v) for n,v in list(zip(REGISTERS,values))[at:at + 8]))
+        values = link.Command("REGS",*([ "1" ] if isSound else [])).split()
+        print("  ".join("{0}={1}".format(n,v) for n,v in zip(REGISTERS,values)))
     elif command == "peek":
         Need(words,1,2,"peek <address> [count]")
         address = Number(words[0])
@@ -606,9 +591,6 @@ def Run(link,words,args):
     elif command == "poke":
         Need(words,2,999,"poke <address> <byte> ...")
         WriteMemory(link,Number(words[0]),bytes(Number(w) & 0xFF for w in words[1:]))
-    elif command == "type":
-        Need(words,1,999,"type <text>")
-        TypeText(link," ".join(words))
     elif command == "key":
         Need(words,1,999,"key <keys> ...")
         for keys in words:

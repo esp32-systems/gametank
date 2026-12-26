@@ -8,12 +8,12 @@ The GameTank, Clyde Shaffer's open games console, for the Olimex ESP32-P4-PC, Li
 - [x] The main processor, memory, blitter, picture and pads.
 - [x] The sound processor, beside the main one, and its DAC.
 - [x] Cartridges, from 8K to 2M.
-- [ ] What they save : flash, and the battery's RAM.
+- [x] What they save : flash, and the battery's RAM.
 - [x] The menu, settings and turbo.
-- [ ] A debugger that has both processors.
-- [ ] Its own tests, that need nobody's games.
+- [x] A debugger that has both processors.
+- [x] Its own tests, that need nobody's games.
 - [x] The author's programs, and every free game that was found, on the PC.
-- [ ] The Windows version.
+- [x] The Windows version.
 - [ ] On the board, at full speed.
 - [ ] The documents.
 - [ ] Its repository, and version 1.0. (The owner's.)

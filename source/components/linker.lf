@@ -20,11 +20,12 @@ entries:
     clk (noflash)
 
 #
-#       The Z80 is in gametank_machine.c : its jump table and its tables are read for every instruction, so they are in
+#       The 65C02 is in gametank_machine.c, and again in acp.c : their jump tables and the table of cycles are read for every instruction, so they are in
 #       internal RAM.
 #
 [mapping:gt_cpu]
 archive: libcomponents.a
 entries:
-    z80 (noflash_data)
+    c02_state (noflash_data)
+    acp (noflash_data)
     gametank_machine (noflash_data)

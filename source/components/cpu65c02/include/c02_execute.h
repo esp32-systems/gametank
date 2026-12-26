@@ -275,7 +275,7 @@ _C02_JUMPTABLE KEEPINRAM(int C02_EXECUTE(int cycles)) {
     do {
         if (__builtin_expect(C02_CORE.lines != 0,0)) {
             if (C02_CORE.lines & C02_LINE_STOP) { C02_CORE.lines &= ~C02_LINE_STOP;break; }
-            if ((C02_CORE.lines & C02_LINE_BREAK) && (pc == C02_CORE.breakAddress[0] || pc == C02_CORE.breakAddress[1])) {
+            if ((C02_CORE.lines & C02_LINE_BREAK) && !C02_CORE.waiting && (pc == C02_CORE.breakAddress[0] || pc == C02_CORE.breakAddress[1])) {
                 C02_CORE.breakHit = true;break;                                     // The debugger's : before running it.
             }
             if (C02_CORE.lines & C02_LINE_NMI) {                                    // NMI, whatever I is.
@@ -292,6 +292,7 @@ _C02_JUMPTABLE KEEPINRAM(int C02_EXECUTE(int cycles)) {
                 if (!fI) { INTERRUPT(0xFFFE);continue; }
                 C02_CORE.held = true;C02_CORE.lines &= ~C02_LINE_IRQ;
                 #endif
+                continue;
             }
         }
         if (__builtin_expect(C02_CORE.waiting,0)) { cycles = 0;break; }             // WAI : the time passes.
