@@ -116,7 +116,7 @@ static uint8_t KEEPINRAM(_ReadSlowly)(uint16_t address,int left) {
         const uint8_t *p = _Picture();
         return (p == NULL) ? address >> 8 : p[address & 0x3FFF];
     }
-    if (address >= 0x3000) { AUDAdvance(now);AUDCatchUp();return acpRAM[address & 0xFFF]; }
+    if (address >= 0x3000) return AUDRead(address & 0xFFF,now);
     if (address >= 0x2800) {
         const uint8_t data = VIARead(&via,address & 15,now);
         if (via.ier & 0x7F) _InterruptsChanged(now);

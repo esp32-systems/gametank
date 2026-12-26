@@ -96,6 +96,7 @@ int VIDGetTelevision(void);
 bool AUDInitialise(int sampleRate);
 void AUDReset(int64_t now);                                                         // These times are the main processor's
 void AUDWrite(int what,uint16_t address,uint8_t data,int64_t now);                  // To the sound processor : ACP_xxx
+uint8_t AUDRead(uint16_t address,int64_t now);                                      // Its memory
 void AUDAdvance(int64_t now);                                                       // It can go as far as this
 void AUDCatchUp(void);                                                              // Wait until it has
 void AUDFill(int16_t *stereo,int frames);

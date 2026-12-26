@@ -12,7 +12,7 @@
 
 #include "esp_lcd_panel_vendor.h"
 #include "esp_lcd_mipi_dsi.h"
-#include "esp_lcd_panel_interfgametank.h"
+#include "esp_lcd_panel_interface.h"
 
 #ifdef __cplusplus
 extern "C" {

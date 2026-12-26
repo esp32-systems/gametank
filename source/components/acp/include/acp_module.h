@@ -25,6 +25,7 @@ enum { ACP_RESET,ACP_NMI,ACP_RATE,ACP_MEMORY };                                 
 
 extern C02STATE acpCPU;
 extern uint8_t acpRAM[ACP_RAM_SIZE];
+extern uint8_t acpWrote[ACP_RAM_SIZE];                                             // 1 if it has written there itself, since it was loaded
 
 void ACPInitialise(int64_t now);                                                    // Turned on
 void ACPWrite(int what,uint16_t address,uint8_t data);                              // At the time that it has got to

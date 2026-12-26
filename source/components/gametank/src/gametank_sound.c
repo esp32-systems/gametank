@@ -10,8 +10,11 @@
 // *******************************************************************************************
 //
 //      On the board the sound processor has its own task, on core 1. What the main one writes to it goes in a queue, with the time, and
-//      AUDAdvance() says how far it can go. It is only waited for if the main one reads its memory. The PC does the same without a task
-//      or a queue, at once.
+//      AUDAdvance() says how far it can go. The PC does the same without a task or a queue, at once.
+//
+//      Games read its memory hundreds of times a frame, as they change what they wrote there before, and waiting for it each time takes
+//      too long. So there is a copy of what the main one wrote, and that is what is read, unless the sound processor has written
+//      to that byte itself. Then it is waited for.
 //
 //      What the DAC has is made into samples as it goes, each the average over its time, and they wait in a ring for AUDFill(). That is
 //      called by the sound's own task, and makes samples slightly shorter or longer to keep the ring about as full as it should be.
@@ -130,6 +133,7 @@ void AUDFill(int16_t *stereo,int frames) {
 static bool _QueueInitialise(void) { return true; }
 void AUDAdvance(int64_t now) { ACPRun(now * ACP_TIMES);_Samples(ACPTime()); }
 void AUDCatchUp(void) { }
+uint8_t AUDRead(uint16_t address,int64_t now) { ACPRun(now * ACP_TIMES);return acpRAM[address]; }
 void AUDWrite(int what,uint16_t address,uint8_t data,int64_t now) { ACPRun(now * ACP_TIMES);ACPWrite(what,address,data); }
 
 #else
@@ -148,6 +152,7 @@ static uint32_t done = 0;                                                       
 static int64_t reachedAll = 0,wokenAt = 0;
 static bool sleeping = false;
 static TaskHandle_t task = NULL;
+static uint8_t copy[ACP_RAM_SIZE];                                                 // What the main processor wrote
 
 static void KEEPINRAM(_Work)(void) {
     static int64_t mainTime = 0;                                                    // "reached", as 64 bits
@@ -199,6 +204,12 @@ void KEEPINRAM(AUDWrite)(int what,uint16_t address,uint8_t data,int64_t now) {
     if (eventsIn - GET(eventsOut) >= EVENTS) { _Wake();while (eventsIn - GET(eventsOut) >= EVENTS) { } }
     events[eventsIn % EVENTS] = (EVENT){ now,address,what,data };
     SET(eventsIn,eventsIn + 1);
+    if (what == ACP_MEMORY) copy[address & (ACP_RAM_SIZE - 1)] = data;
+}
+
+uint8_t KEEPINRAM(AUDRead)(uint16_t address,int64_t now) {
+    if (GET(acpWrote[address])) { AUDAdvance(now);AUDCatchUp();return acpRAM[address]; }
+    return copy[address];
 }
 
 static bool _QueueInitialise(void) {
@@ -223,5 +234,8 @@ bool AUDInitialise(int sampleRate) {
 void AUDReset(int64_t now) {
     AUDAdvance(now);AUDCatchUp();                                                   // So it is doing nothing
     ACPInitialise(now * ACP_TIMES);
+    #ifndef RUNTIME
+    memset(copy,0,sizeof(copy));
+    #endif
     _StartSamples(ACPTime());
 }

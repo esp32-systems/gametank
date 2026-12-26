@@ -25,6 +25,7 @@
 
 C02STATE acpCPU;
 uint8_t acpRAM[ACP_RAM_SIZE];
+uint8_t acpWrote[ACP_RAM_SIZE];
 
 static uint8_t rate = 0,latch = 0,level = 0;
 static bool inReset = true,broken = false;
@@ -37,7 +38,7 @@ static int64_t now = 0,tickAt = 0;
 #define C02_IRQ_PULSE
 #define C02_IDLE
 #define C02_READ(a)         (acpRAM[(a) & (ACP_RAM_SIZE - 1)])
-#define C02_WRITE(a,d)      { const uint16_t _wa = (a);const uint8_t _wd = (d);acpRAM[_wa & (ACP_RAM_SIZE - 1)] = _wd;if (_wa & 0x8000) latch = _wd; }
+#define C02_WRITE(a,d)      { const uint16_t _wa = (a);const uint8_t _wd = (d);const int _wo = _wa & (ACP_RAM_SIZE - 1);acpRAM[_wo] = _wd;acpWrote[_wo] = 1;if (_wa & 0x8000) latch = _wd; }
 static void _CoreReset(void);
 static int _CoreExecute(int cycles);
 #include "c02_execute.h"
@@ -50,7 +51,7 @@ static inline int _Period(void) { return ((((rate & 0x7F) << 1) | (rate & 1)) + 
 void ACPInitialise(int64_t time) {
     now = time;tickAt = now + 256 * ACP_TIMES;
     rate = 0;latch = level = 0;inReset = true;broken = false;
-    memset(acpRAM,0,sizeof(acpRAM));
+    memset(acpRAM,0,sizeof(acpRAM));memset(acpWrote,0,sizeof(acpWrote));
     _CoreReset();
     ACPOutput(level,now);
 }
@@ -68,7 +69,11 @@ void ACPSetBreaks(int address,int address2) { breaks[0] = address;breaks[1] = ad
 
 void KEEPINRAM(ACPWrite)(int what,uint16_t address,uint8_t data) {
     switch (what) {
-        case ACP_MEMORY:    acpRAM[address & (ACP_RAM_SIZE - 1)] = data;break;
+        case ACP_MEMORY:
+            address &= ACP_RAM_SIZE - 1;
+            acpRAM[address] = data;
+            if (!ACPIsRunning()) acpWrote[address] = 0;                             // It is being loaded.
+            break;
         case ACP_RATE:      rate = data;break;
         case ACP_NMI:       if (!inReset) acpCPU.lines |= C02_LINE_NMI;break;
         case ACP_RESET:     inReset = true;tickAt = now + 256 * ACP_TIMES;break;
