@@ -58,14 +58,14 @@ jobs:
       - name: Build
         run: CMAKE_PREFIX_PATH="$HOME/sdl" make -C source/gametank emulator
       - name: Test it
-        run: python3 source/tests/ace/run.py
+        run: python3 source/tests/gametank/run.py
       - name: Put it together
         run: |
-          mkdir -p out && cp build/ace LICENSE NOTICE documents/*.md out/ && cp -r software out/
+          mkdir -p out && cp build/gametank LICENSE NOTICE documents/*.md out/
           cp -L ~/sdl/lib/libSDL3.so.0 out/
-          patchelf --set-rpath '$ORIGIN' out/ace
-          out/ace --help
-          tar czf gametank-linux.tar.gz --transform 's,^out,ace,' out
+          patchelf --set-rpath '$ORIGIN' out/gametank
+          out/gametank --help
+          tar czf gametank-linux.tar.gz --transform 's,^out,gametank,' out
       - uses: actions/upload-artifact@v7
         with: { name: gametank-linux, path: gametank-linux.tar.gz, if-no-files-found: error }
 
@@ -79,7 +79,7 @@ jobs:
       - name: Build
         run: |
           make -C source/gametank windows
-          cp LICENSE NOTICE documents/*.md build/windows/ && cp -r software build/windows/
+          cp LICENSE NOTICE documents/*.md build/windows/
       - uses: actions/upload-artifact@v7
         with: { name: gametank-windows, path: build/windows, if-no-files-found: error }
 
@@ -89,11 +89,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/download-artifact@v8
-        with: { name: gametank-windows, path: ace }
+        with: { name: gametank-windows, path: gametank }
       - name: It runs
         shell: bash
         run: |
-          cd ace && ./gametank.exe --help
+          cd gametank && ./gametank.exe --help
           mkdir card && ./gametank.exe -storage card -headless -speed 0 -frames 100 -dump dump.bin && test "$(wc -c <dump.bin)" = 65536
 
   board:
@@ -111,7 +111,7 @@ jobs:
         run: |
           pip install -q platformio==6.2.0
           make -C source/gametank compile
-          mkdir -p out && cp LICENSE NOTICE documents/*.md out/ && cp -r software out/
+          mkdir -p out && cp LICENSE NOTICE documents/*.md out/
           cp source/gametank/build/board/p4/firmware.factory.bin out/gametank-board.bin
       - uses: actions/upload-artifact@v7
         with: { name: gametank-board, path: out, if-no-files-found: error }
@@ -128,8 +128,8 @@ jobs:
       - name: Release
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          mv gametank-windows ace && zip -qr gametank-windows.zip ace
+          mv gametank-windows gametank && zip -qr gametank-windows.zip gametank
           (cd gametank-board && zip -qr ../gametank-board.zip *)
           gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" \
-            --notes "Nothing else is needed. The board : esptool write-flash 0 gametank-board.bin, as install.md says" \
+            --notes "It needs no ROMs. roms.md says where games are. The board : esptool write-flash 0 gametank-board.bin, as install.md says" \
             gametank-linux/gametank-linux.tar.gz gametank-windows.zip gametank-board.zip gametank-board/gametank-board.bin
