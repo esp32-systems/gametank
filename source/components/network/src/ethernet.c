@@ -11,7 +11,7 @@
 //
 //      Starting it takes a while, so a task of its own does that, on core 1. The driver's task and
 //      its interrupt stay on the core they are started from, and lwIP's is on core 1 too
-//      (sdkconfig.defaults), so the Z80's core has none of it.
+//      (sdkconfig.defaults), so the machine's core has none of it.
 //
 
 #include <string.h>

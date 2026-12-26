@@ -113,7 +113,7 @@ void VIDFlush(void) { }
 #define JOBS            (256)                                                       // More than a frame, and a power of 2
 #define WAKE_AT         (8)                                                         // Waking the task costs more than queueing.
 #define VIDEO_CORE      (1)
-#define VIDEO_PRIORITY  (3)                                                         // Below the sound's and USB's
+#define VIDEO_PRIORITY  (4)                                                         // Below the sound's and USB's, above the sound processor's
 
 static MCHLINE *jobs;
 static uint32_t added = 0,taken = 0;                                                // Ever

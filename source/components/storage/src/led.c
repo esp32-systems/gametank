@@ -22,7 +22,7 @@ static volatile int changesLeft = 0;
 
 /**
  * @brief      Something is loading. Called for every read of a file, and by a machine while
- *             its tape or disk is turning. It costs nothing.
+ *             something is loading. It costs nothing.
  */
 void STGLoading(void) { changesLeft = LED_CHANGES; }
 

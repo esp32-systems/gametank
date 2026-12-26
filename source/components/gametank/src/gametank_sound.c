@@ -140,7 +140,7 @@ void AUDWrite(int what,uint16_t address,uint8_t data,int64_t now) { ACPRun(now *
 
 #define EVENTS          (4096)                                                      // A power of 2
 #define SOUND_CORE      (1)
-#define SOUND_PRIORITY  (4)                                                         // Above drawing. The samples' task is above this
+#define SOUND_PRIORITY  (3)                                                         // Below drawing, which mostly waits. It can be late, and that can't
 #define WAKE_CYCLES     (MCH_LINE * 16)                                             // Waking it costs more than going on.
 
 typedef struct { int64_t time;uint16_t address;uint8_t what,data; } EVENT;
