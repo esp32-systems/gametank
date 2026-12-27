@@ -229,13 +229,13 @@ static const DBGSECOND soundProcessor = { &acpCPU,_SoundPeek,_SoundStep,_SoundIs
 
 static void _DebuggerLines(int n,char *buffer) {                                    // At most 17 characters, or 9 for 1 to 3
     switch (n) {
-        case 0: sprintf(buffer,"BANKS %02X FLAGS %02X",banks,flags);break;
-        case 1: sprintf(buffer,"LINE %3d",line);break;
-        case 2: sprintf(buffer,"CART %02X",CARBank());break;
-        case 3: sprintf(buffer,"RATE %02X",ACPRate());break;
-        case 4: sprintf(buffer,"BLIT %02X,%02X %s",BLTRegister(BLT_VX),BLTRegister(BLT_VY),BLTIsBusy() ? "BUSY" : "DONE");break;
-        case 5: sprintf(buffer,"FROM %02X,%02X",BLTRegister(BLT_GX),BLTRegister(BLT_GY));break;
-        case 6: sprintf(buffer,"SIZE %02X,%02X",BLTRegister(BLT_WIDTH),BLTRegister(BLT_HEIGHT));break;
+        case 0: sprintf(buffer,"BNK\t%02X\tFL\t%02X",banks,flags);break;
+        case 1: sprintf(buffer,"LN\t%d",line);break;
+        case 2: sprintf(buffer,"ROM\t%02X",CARBank());break;
+        case 3: sprintf(buffer,"RT\t%02X",ACPRate());break;
+        case 4: sprintf(buffer,"BLT\t%02X,%02X %s",BLTRegister(BLT_VX),BLTRegister(BLT_VY),BLTIsBusy() ? "BUSY" : "DONE");break;
+        case 5: sprintf(buffer,"FR\t%02X,%02X",BLTRegister(BLT_GX),BLTRegister(BLT_GY));break;
+        case 6: sprintf(buffer,"SZ\t%02X,%02X",BLTRegister(BLT_WIDTH),BLTRegister(BLT_HEIGHT));break;
     }
 }
 
@@ -351,6 +351,9 @@ static void KEEPINRAM(_TakeRow)(int row) {
  * @param[in]  draw  Show it
  */
 void KEEPINRAM(MCHRunFrame)(bool draw) {
+    #ifdef CPU_DEBUGGER
+    DBGNewFrame();
+    #endif
     const int64_t start = clock;
     PADUpdate();
     if (cartridge.kind == CART_NONE) {                                              // Nothing to run

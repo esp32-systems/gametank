@@ -23,6 +23,7 @@ typedef struct _DebuggerState {
 } DEBUGGERSTATE;
 
 extern DEBUGGERSTATE dbg;
+extern uint64_t dbgFrameStart[2];                                                   // Their cycle counts when this frame began
 extern C02STATE *dbgCPU;                                                            // The one that it shows
 extern uint8_t (*dbgPeek)(uint16_t address);                                        // Read memory, no side effects
 uint8_t DBGReadData(uint16_t address);                                              // For the dump : the page, or as the CPU

@@ -90,6 +90,16 @@ uint8_t DBGReadData(uint16_t address) {
 
 void DBGSetSecond(const DBGSECOND *s) { second = *s; }
 
+uint64_t dbgFrameStart[2] = { 0,0 };
+
+/**
+ * @brief      The machine calls this when each frame begins.
+ */
+void DBGNewFrame(void) {
+    dbgFrameStart[0] = c02.totalCycles;
+    if (second.cpu != NULL) dbgFrameStart[1] = second.cpu->totalCycles;
+}
+
 /**
  * @brief      Show the other processor.
  */
@@ -244,6 +254,10 @@ static void _Keys(void) {
         }
         if (PRESSED(KEY_F9)) {
             dbg.breakpoint = (dbg.breakpoint == dbg.codeAddress) ? -1 : dbg.codeAddress;
+            changed = true;
+        }
+        if (PRESSED(KEY_UP) || PRESSED(KEY_DOWN)) {                                 // The memory, a screen up or down.
+            dbg.dataAddress = (dbg.dataAddress + (PRESSED(KEY_UP) ? -0x40 : 0x40)) & 0xFFFF;
             changed = true;
         }
         bool showing = !keys[KEY_TAB];                                              // TAB held : the display.

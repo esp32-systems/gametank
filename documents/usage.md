@@ -81,10 +81,15 @@ Scroll Lock stops it, and shows the instructions, registers and memory.
 | F2 | Back to where it is |
 | F3, then F4 and F6 | Memory that the processor may not see : all the RAM, the sound's, the framebuffer, the sprites, then the cartridge |
 | 0 to F | Type an address. With Shift, for the memory below |
+| Up, Down | The memory, a screenful back or on |
 | Tab | Hold it to see the game |
 | F1 | Restart |
 | F5 or Escape | Go on |
 
 ## Controlling it from the PC
 
-`source/scripts/control.py -h` lists what it can do : copy files, change the cartridge, press buttons, take pictures, read memory and measure. `--port tcp:localhost:6565` is for the PC version, started with `-control`.
+`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
+
+```
+control.py shot   save the display, as shot.png
+```
