@@ -20,6 +20,7 @@ from control import *
 NAME = "the GameTank"
 GREETING = "GTCONTROL"
 ROMS = "gametank"
+ROM_DIRECTORY = "/gametank"
 HAS = "try turbo sound network profile load joy"
 REGISTERS = [ "A","X","Y","S","P","PC" ]
 FLAGS = ("P","NV-BDIZC")

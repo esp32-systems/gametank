@@ -1,5 +1,9 @@
 # Changes
 
+## Not released yet
+
+- **Games on the SD card are looked for in `/gametank`**, not `/roms/gametank`. Move yours, or it won't find them.
+
 ## 28th December 2026 : version 1.1
 
 - **Shift-Pause goes to the launcher's menu**, and so does Ctrl-Alt-AltGr with Shift, on a board that has the launcher.

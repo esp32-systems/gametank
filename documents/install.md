@@ -28,7 +28,7 @@ If you build it yourself, the file is `source/gametank/build/board/p4/firmware.f
 
 ### Adding games
 
-Put the board's SD card in your PC. Make a folder `roms` on it, and `gametank` in that, and copy games (`.gtr`) there. Put the card back in the board and restart it. It shows a list of them.
+Put the board's SD card in your PC. Make a folder `gametank` on it, and copy games (`.gtr`) there. Put the card back in the board and restart it. It shows a list of them.
 
 ### If it doesn't work
 
