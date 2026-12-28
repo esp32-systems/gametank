@@ -1,6 +1,6 @@
 # Changes
 
-## Not released yet
+## 28th December 2026 : version 1.2
 
 - **Games on the SD card are looked for in `/gametank`**, not `/roms/gametank`. Move yours, or it won't find them.
 
