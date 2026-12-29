@@ -1,12 +1,10 @@
 # Changes
 
-## Since version 1.2
+## 29th December 2026 : version 1.2
 
 - **A quick tap of Scroll Lock always stops it for the debugger**, and quick taps of the debugger's own keys work too. One that was let go before the debugger looked was missed.
-
-## 28th December 2026 : version 1.2
-
 - **Games on the SD card are looked for in `/gametank`**, not `/roms/gametank`. Move yours, or it won't find them.
+- **The lists of files show everything.** What can't be used here is grey, after the rest.
 
 ## 28th December 2026 : version 1.1
 
