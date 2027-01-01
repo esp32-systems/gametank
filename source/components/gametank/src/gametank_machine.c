@@ -187,6 +187,7 @@ static inline __attribute__((always_inline)) void _Write(uint16_t address,uint8_
 #define C02_WRITE(a,d)          _Write(a,d,0)
 #define C02_READ_AT(a,left)     _Read(a,left)
 #define C02_WRITE_AT(a,d,left)  _Write(a,d,left)
+#define C02_LEFT_AFTER                                                              // (The time is what is left after the instruction.)
 #include "c02_execute.h"
 
 // *******************************************************************************************

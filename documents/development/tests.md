@@ -17,4 +17,4 @@ With a directory, it then runs each cartridge there, and checks that it draws so
 python3 source/tests/gametank/run.py build/roms/gametank
 ```
 
-The 65C02 has its own : `make -C source/components/cpu65c02/test`. It downloads Klaus Dormann's.
+The 65C02 has its own : `make -C source/shared/parts/65c02/test`. It downloads Klaus Dormann's.

@@ -41,6 +41,7 @@ static int64_t now = 0,tickAt = 0;
 #define C02_WRITE(a,d)      { const uint16_t _wa = (a);const uint8_t _wd = (d);const int _wo = _wa & (ACP_RAM_SIZE - 1);acpRAM[_wo] = _wd;acpWrote[_wo] = 1;if (_wa & 0x8000) latch = _wd; }
 static void _CoreReset(void);
 static int _CoreExecute(int cycles);
+#define C02_LEFT_AFTER
 #include "c02_execute.h"
 
 /**
