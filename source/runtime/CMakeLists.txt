@@ -65,7 +65,7 @@ if (NOT EXISTS ${SHARED_DIR}/common)
 endif()
 
 include_directories(${LIBDIR}/include)
-foreach(part common display usb keyboard hid sound storage network cpu65c02 via blitter acp flash gametank control)
+foreach(part common display usb keyboard hid sound storage network cpu65c02 6522 blitter acp flash gametank control)
     if (EXISTS ${LIBDIR}/${part})
         include_directories(${LIBDIR}/${part}/include)
     elseif (EXISTS ${SHARED_DIR}/${part})
@@ -125,7 +125,7 @@ file(GLOB_RECURSE SHARED_LIB
     "${LIBDIR}/blitter/src/*.c"
     "${LIBDIR}/acp/src/*.c"
     "${LIBDIR}/flash/src/*.c"
-    "${LIBDIR}/via/src/*.c"
+    "${PARTS_DIR}/6522/src/*.c"
     "${LIBDIR}/control/src/*.c"
     "${LIBDIR}/cpu65c02/src/*.c"
     "${SHARED_DIR}/network/src/network.c")

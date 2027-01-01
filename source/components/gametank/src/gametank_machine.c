@@ -22,7 +22,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "common_module.h"
-#include "via_module.h"
+#include "6522.h"
 #include "blitter_module.h"
 #include "acp_module.h"
 #include "gametank_module.h"

@@ -29,7 +29,7 @@ if (NOT EXISTS ${SHARED_DIR}/common)
     endif()
 endif()
 
-set(LIBRARY_PARTS common display usb keyboard hid sound storage network cpu65c02 via blitter acp flash gametank control)
+set(LIBRARY_PARTS common display usb keyboard hid sound storage network cpu65c02 6522 blitter acp flash gametank control)
 
 set(LIBRARY_SOURCES "")
 set(LIBRARY_INCLUDES include)
