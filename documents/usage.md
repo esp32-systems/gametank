@@ -24,7 +24,7 @@ It needs a C compiler, CMake and SDL3. `build/gametank --help` lists the options
 
 ## Starting a game
 
-A game is a cartridge, a `.gtr` file. On the board's SD card, put them in `/gametank`. On a PC, they can be anywhere below the directory that it is started from, which is its "SD card".
+A game is a cartridge, a `.gtr` file. On the board's SD card, put them in `/software/gametank`. On a PC, they can be anywhere below the directory that it is started from, which is its "SD card".
 
 If there isn't one in, it shows a list to choose from. After that Print Screen opens the menu, and "Cartridge" has the same list. A letter goes to the next name that starts with it. The game that was in is there again the next time.
 
@@ -55,7 +55,7 @@ A pad has a direction, A, B, C and Start.
 
 ## The menu
 
-Arrow keys move and change, and Return chooses. What you choose is kept in `gametank.cfg`, which is in `/gametank` on the board.
+Arrow keys move and change, and Return chooses. What you choose is kept in `gametank.cfg`, which is in `/software/gametank` on the board.
 
 - **Picture** : "All of it" is the 128 x 128 that a game draws. "As a television" is the 100 rows in the middle, and larger, as nothing at the top and bottom could be seen on a real one. Some games leave rubbish there.
 - **Processor** : "Turbo" gives it all the time that there is. A slow game is smoother. One that counts its own time goes too fast.

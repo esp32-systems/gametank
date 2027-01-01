@@ -20,12 +20,12 @@ from control import *
 NAME = "the GameTank"
 GREETING = "GTCONTROL"
 ROMS = "gametank"
-ROM_DIRECTORY = "/gametank"
+ROM_DIRECTORY = "/software/gametank"
 HAS = "try turbo sound network profile load joy"
 REGISTERS = [ "A","X","Y","S","P","PC" ]
 FLAGS = ("P","NV-BDIZC")
 JOYSTICK = { "left":1,"right":2,"up":4,"down":8,"a":16,"b":32,"c":64,"start":128 }
-START_DIRECTORY = "/gametank"
+START_DIRECTORY = "/software/gametank"
 
 @Command("cart [name | -]","what cartridge is in, and its bank, or change it","media",(0,1))
 def Cart(link,storage,words,args):
